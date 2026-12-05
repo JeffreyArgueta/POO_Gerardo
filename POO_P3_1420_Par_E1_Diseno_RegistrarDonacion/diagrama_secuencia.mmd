@@ -1,0 +1,70 @@
+sequenceDiagram
+    autonumber
+    actor Emp as Empleado
+    participant Pant as FrmRegistrarEncomienda
+    participant Ctrl as ControladorEncomienda
+    participant Cliente as Cliente
+    participant Encomienda as Encomienda
+    participant Paquete as Paquete
+
+    Emp->>Pant: solicitarRegistrarEncomienda()
+    Note over Emp,Cliente: Incluye el caso de uso Buscar Cliente (remitente)
+    Emp->>Pant: ingresarIdentificadorRemitente(identificador)
+    Pant->>Ctrl: buscarRemitente(identificador)
+    Ctrl->>Cliente: static buscarPorIdentificador(identificador)
+    Cliente-->>Ctrl: remitente (o null)
+    alt remitente no encontrado
+        Ctrl-->>Pant: null
+        Pant-->>Emp: mostrarMensaje("Remitente no encontrado")
+    else remitente encontrado
+        Ctrl-->>Pant: remitente
+        Pant-->>Emp: mostrarCliente(nombre)
+        Note over Emp,Cliente: Incluye el caso de uso Buscar Cliente (destinatario)
+        Emp->>Pant: ingresarIdentificadorDestinatario(identificador)
+        Pant->>Ctrl: buscarDestinatario(identificador)
+        Ctrl->>Cliente: static buscarPorIdentificador(identificador)
+        Cliente-->>Ctrl: destinatario (o null)
+        alt destinatario no encontrado
+            Ctrl-->>Pant: null
+            Pant-->>Emp: mostrarMensaje("Destinatario no encontrado")
+        else destinatario encontrado
+            Ctrl-->>Pant: destinatario
+            Pant-->>Emp: mostrarCliente(nombre)
+            Pant->>Ctrl: crearEncomienda()
+            Ctrl->>Encomienda: static generarNumeroGuia()
+            Encomienda-->>Ctrl: numeroGuia
+            Ctrl->>Encomienda: new Encomienda(numeroGuia, remitente, destinatario)
+            Note right of Encomienda: fechaRegistro = fecha actual, estado = REGISTRADA
+            loop por cada paquete de la encomienda
+                Emp->>Pant: ingresarDatosPaquete(numero, contenido, pesoKg)
+                Pant->>Ctrl: agregarPaquete(numero, contenido, pesoKg)
+                alt datos invalidos (peso <= 0 o contenido vacio)
+                    Ctrl-->>Pant: mensaje de datos invalidos
+                    Pant-->>Emp: mostrarMensaje("Datos del paquete invalidos")
+                else datos validos
+                    Ctrl->>Encomienda: agregarPaquete(numero, contenido, pesoKg)
+                    Encomienda->>Paquete: new Paquete(numero, contenido, pesoKg)
+                    Encomienda->>Encomienda: agregar paquete a la lista
+                    Ctrl-->>Pant: paquete agregado
+                    Pant-->>Emp: mostrarPaquete(numero, contenido, pesoKg)
+                end
+            end
+            Emp->>Pant: confirmarDatos() y guardar()
+            Pant->>Ctrl: guardarEncomienda()
+            alt sin paquetes registrados
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Emp: mostrarMensaje("Debe registrar al menos un paquete")
+            else con paquetes
+                Ctrl->>Encomienda: guardar()
+                alt error al guardar
+                    Encomienda-->>Ctrl: excepcion
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Emp: mostrarMensaje("No se pudo guardar la encomienda")
+                else guardado correcto
+                    Encomienda-->>Ctrl: numeroGuia
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Emp: mostrarMensaje("Encomienda registrada, guia = numeroGuia")
+                end
+            end
+        end
+    end
