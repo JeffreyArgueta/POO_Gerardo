@@ -1,0 +1,60 @@
+sequenceDiagram
+    autonumber
+    actor Usu as UsuarioBiblioteca
+    participant Pant as FrmRegistrarPrestamo
+    participant Ctrl as ControladorPrestamo
+    participant Usuario as Usuario
+    participant Prestamo as Prestamo
+    participant Libro as Libro
+    participant Ejemplar as Ejemplar
+
+    Usu->>Pant: solicitarPrestamo()
+    Pant->>Ctrl: iniciarPrestamo(identificadorUsuario)
+    Ctrl->>Usuario: static buscarPorIdentificador(identificador)
+    Usuario-->>Ctrl: usuario
+    Ctrl->>Prestamo: new Prestamo()
+    Note right of Prestamo: fecha = fecha actual
+    Ctrl->>Prestamo: setUsuario(usuario)
+    Ctrl->>Libro: static obtenerDisponibles()
+    Libro-->>Ctrl: lista de libros con ejemplares disponibles
+    Ctrl-->>Pant: lista de libros
+    alt no hay libros disponibles
+        Pant-->>Usu: mostrarMensaje("No hay libros disponibles")
+    else hay libros disponibles
+        Pant-->>Usu: mostrarTitulosLibros(titulos)
+        Usu->>Pant: seleccionarLibro(codigo) y seleccionarFechaDevolucion(fecha)
+        Pant->>Ctrl: agregarLibro(codigoLibro, fechaDevolucion)
+        Ctrl->>Ctrl: validarFechaDevolucion(fecha)
+        alt fecha de devolucion invalida
+            Ctrl-->>Pant: mensaje de fecha invalida
+            Pant-->>Usu: mostrarMensaje("Fecha de devolucion invalida")
+        else fecha valida
+            Ctrl->>Libro: static buscarPorCodigo(codigoLibro)
+            Libro-->>Ctrl: libro
+            Ctrl->>Libro: obtenerEjemplarDisponible()
+            Libro-->>Ctrl: ejemplar (o null)
+            alt sin ejemplar disponible
+                Ctrl-->>Pant: null
+                Pant-->>Usu: mostrarMensaje("No hay ejemplares disponibles")
+            else ejemplar disponible
+                Ctrl->>Prestamo: setEjemplar(ejemplar)
+                Ctrl->>Prestamo: setFechaLimite(fechaDevolucion)
+                Ctrl->>Ejemplar: setEstado(PRESTADO)
+                Ctrl-->>Pant: prestamo
+                Pant-->>Usu: mostrarResumen(titulo, numeroEjemplar, fechaLimite)
+                Usu->>Pant: guardar()
+                Pant->>Ctrl: guardarPrestamo()
+                Ctrl->>Prestamo: guardar()
+                alt error al guardar
+                    Prestamo-->>Ctrl: excepcion
+                    Ctrl->>Ejemplar: setEstado(DISPONIBLE)
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Usu: mostrarMensaje("No se pudo guardar el prestamo")
+                else guardado correcto
+                    Prestamo-->>Ctrl: confirmacion
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Usu: mostrarMensaje("Prestamo registrado correctamente")
+                end
+            end
+        end
+    end
