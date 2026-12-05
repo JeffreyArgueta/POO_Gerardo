@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    actor Vol as Voluntario
+    participant Pant as FrmRegistrarDonacion
+    participant Ctrl as ControladorDonacion
+    participant Usuario as Usuario
+    participant Donante as Donante
+    participant Donacion as Donacion
+    participant Producto as Producto
+    participant Detalle as DetalleDonacion
+
+    Vol->>Pant: digitarDui(dui)
+    Pant->>Ctrl: buscarDonante(dui)
+    Ctrl->>Ctrl: validarDui(dui)
+    alt DUI invalido
+        Ctrl-->>Pant: mensaje de DUI invalido
+        Pant-->>Vol: mostrarMensaje("DUI invalido")
+    else DUI valido
+        Ctrl->>Donante: static buscarPorDui(dui)
+        Donante-->>Ctrl: donante (o null)
+        alt donante no encontrado
+            Ctrl-->>Pant: null
+            Pant-->>Vol: mostrarMensaje("Donante no encontrado")
+        else donante encontrado
+            Ctrl->>Usuario: getVoluntario()
+            Usuario-->>Ctrl: voluntario
+            Ctrl->>Donacion: new Donacion(donante, voluntario)
+            Ctrl-->>Pant: donante
+            Pant-->>Vol: mostrarNombreDonante(nombre)
+            loop por cada producto a donar
+                opt consultar productos (extend)
+                    Vol->>Pant: consultarProductos(criterio)
+                    Pant->>Ctrl: buscarProductos(criterio)
+                    Ctrl->>Producto: static buscarPorNombre(criterio)
+                    Producto-->>Ctrl: lista de productos
+                    Ctrl-->>Pant: lista de productos
+                end
+                Vol->>Pant: seleccionarProducto(codigo), indicarCantidad(cantidad) y fechaVencimiento(fecha)
+                Pant->>Ctrl: agregarProducto(codigo, cantidad, fechaVencimiento)
+                Ctrl->>Producto: static buscarPorCodigo(codigo)
+                Producto-->>Ctrl: producto
+                Ctrl->>Producto: validarVigencia(fechaVencimiento)
+                Producto-->>Ctrl: boolean
+                alt vigencia insuficiente
+                    Ctrl-->>Pant: false
+                    Pant-->>Vol: mostrarMensaje("Producto proximo a vencer")
+                else vigencia suficiente
+                    Ctrl->>Donacion: agregarDetalle(producto, cantidad, fechaVencimiento)
+                    Donacion->>Detalle: new DetalleDonacion(producto, cantidad, fechaVencimiento)
+                    Ctrl->>Producto: aumentarExistencia(cantidad)
+                    Ctrl-->>Pant: detalle agregado
+                    Pant-->>Vol: mostrarDetalle(producto, cantidad, fechaVencimiento)
+                end
+            end
+            Vol->>Pant: registrarDonacion()
+            Pant->>Ctrl: registrarDonacion()
+            Ctrl->>Donacion: guardar()
+            alt error al guardar
+                Donacion-->>Ctrl: excepcion
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Vol: mostrarMensaje("No se pudo registrar la donacion")
+            else guardado correcto
+                Donacion-->>Ctrl: numero de donacion
+                Ctrl-->>Pant: confirmacion
+                Pant-->>Vol: mostrarMensaje("Donacion registrada correctamente")
+            end
+        end
+    end
