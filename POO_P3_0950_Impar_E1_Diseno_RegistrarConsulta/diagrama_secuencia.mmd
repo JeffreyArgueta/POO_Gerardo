@@ -1,0 +1,54 @@
+sequenceDiagram
+    autonumber
+    actor Vet as Veterinario
+    participant Pant as FrmRegistrarConsulta
+    participant Ctrl as ControladorConsulta
+    participant Mascota as Mascota
+    participant Tipo as TipoConsulta
+    participant Consulta as ConsultaVeterinaria
+
+    Vet->>Pant: ingresarCodigoMascota(codigo)
+    Pant->>Ctrl: buscarMascota(codigo)
+    Ctrl->>Ctrl: validarCodigo(codigo)
+    alt codigo invalido
+        Ctrl-->>Pant: mensaje de codigo invalido
+        Pant-->>Vet: mostrarMensaje("Codigo invalido")
+    else codigo valido
+        Ctrl->>Mascota: static buscarPorId(idMascota)
+        Mascota-->>Ctrl: mascota (o null)
+        alt mascota no registrada
+            Ctrl-->>Pant: null
+            Pant-->>Vet: mostrarMensaje("No se encontro informacion")
+        else mascota encontrada
+            Ctrl-->>Pant: mascota
+            Pant-->>Vet: mostrarDatosMascota(nombre, especie, raza, genero, pesoActual)
+            opt consultar historial (extend)
+                Vet->>Pant: solicitarHistorial()
+                Pant->>Ctrl: consultarHistorial(idMascota)
+                Ctrl->>Consulta: static buscarPorMascota(idMascota)
+                Consulta-->>Ctrl: lista de consultas
+                Ctrl-->>Pant: lista de consultas
+                Pant-->>Vet: mostrarHistorial(consultas)
+            end
+            Pant->>Ctrl: obtenerTiposConsulta()
+            Ctrl->>Tipo: static obtenerTodos()
+            Tipo-->>Ctrl: lista de tipos
+            Ctrl-->>Pant: lista de tipos
+            Vet->>Pant: ingresarDatosConsulta(tipo, motivo, sintomas, diagnostico, tratamiento, observaciones)
+            Vet->>Pant: guardar()
+            Pant->>Ctrl: guardarConsulta(idMascota, idTipo, motivo, sintomas, diagnostico, tratamiento, observaciones)
+            Ctrl->>Tipo: static buscarPorId(idTipo)
+            Tipo-->>Ctrl: tipoConsulta
+            Ctrl->>Consulta: new ConsultaVeterinaria(mascota, tipoConsulta, motivo, sintomas, diagnostico, tratamiento, observaciones)
+            Ctrl->>Consulta: guardar()
+            alt error al guardar
+                Consulta-->>Ctrl: excepcion
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Vet: mostrarMensaje("No se pudo guardar la consulta")
+            else guardado correcto
+                Consulta-->>Ctrl: idConsulta
+                Ctrl-->>Pant: confirmacion
+                Pant-->>Vet: mostrarMensaje("Consulta registrada correctamente")
+            end
+        end
+    end
