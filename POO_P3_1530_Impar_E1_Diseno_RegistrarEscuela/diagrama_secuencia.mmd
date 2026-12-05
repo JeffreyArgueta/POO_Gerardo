@@ -1,0 +1,66 @@
+sequenceDiagram
+    autonumber
+    actor Sup as Supervisor
+    participant Pant as FrmRegistrarEscuela
+    participant Ctrl as ControladorEscuela
+    participant Depto as Departamento
+    participant Muni as Municipio
+    participant Dist as Distrito
+    participant Escuela as Escuela
+
+    Sup->>Pant: abrirRegistroEscuela()
+    Pant->>Ctrl: obtenerDepartamentos()
+    Ctrl->>Depto: static obtenerTodos()
+    Depto-->>Ctrl: lista de departamentos
+    Ctrl-->>Pant: lista de departamentos
+    Pant-->>Sup: mostrarDepartamentos(nombres)
+    Sup->>Pant: seleccionarDepartamento(codigoDepartamento)
+    Pant->>Ctrl: obtenerMunicipios(codigoDepartamento)
+    Ctrl->>Muni: static buscarPorDepartamento(codigoDepartamento)
+    Muni-->>Ctrl: lista de municipios
+    alt departamento sin municipios
+        Ctrl-->>Pant: lista vacia
+        Pant-->>Sup: mostrarMensaje("No hay municipios para el departamento")
+    else hay municipios
+        Ctrl-->>Pant: lista de municipios
+        Pant-->>Sup: mostrarMunicipios(nombres)
+        Sup->>Pant: seleccionarMunicipio(codigoMunicipio)
+        Pant->>Ctrl: obtenerDistritos(codigoMunicipio)
+        Ctrl->>Dist: static buscarPorMunicipio(codigoMunicipio)
+        Dist-->>Ctrl: lista de distritos
+        alt municipio sin distritos
+            Ctrl-->>Pant: lista vacia
+            Pant-->>Sup: mostrarMensaje("No hay distritos para el municipio")
+        else hay distritos
+            Ctrl-->>Pant: lista de distritos
+            Pant-->>Sup: mostrarDistritos(nombres)
+            Sup->>Pant: seleccionarDistrito(codigoDistrito)
+            Sup->>Pant: ingresarDatosEscuela(codigo, nombre, direccion)
+            Sup->>Pant: guardar()
+            Pant->>Ctrl: guardarEscuela(codigo, nombre, direccion, codigoDistrito)
+            Ctrl->>Escuela: static existeCodigo(codigo)
+            Escuela-->>Ctrl: boolean
+            alt codigo de escuela ya registrado
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Sup: mostrarMensaje("La escuela ya esta registrada")
+            else codigo disponible
+                Ctrl->>Dist: static buscarPorCodigo(codigoDistrito)
+                Dist-->>Ctrl: distrito
+                Ctrl->>Escuela: new Escuela(codigo, nombre, direccion, distrito)
+                Ctrl->>Escuela: guardar()
+                alt error al guardar
+                    Escuela-->>Ctrl: excepcion
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Sup: mostrarMensaje("No se pudo guardar la escuela")
+                else guardado correcto
+                    Escuela-->>Ctrl: confirmacion
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Sup: mostrarMensaje("Escuela registrada correctamente")
+                    opt registrar poblacion (extend)
+                        Sup->>Pant: solicitarRegistrarPoblacion()
+                        Note over Sup,Escuela: Continua en el caso de uso Registrar poblacion
+                    end
+                end
+            end
+        end
+    end
