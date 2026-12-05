@@ -1,0 +1,52 @@
+sequenceDiagram
+    autonumber
+    actor Sup as Supervisor
+    participant Pant as FrmRegistrarPoblacion
+    participant Ctrl as ControladorPoblacion
+    participant Nivel as NivelEducativo
+    participant Escuela as Escuela
+    participant Poblacion as Poblacion
+
+    Note over Sup,Escuela: La escuela ya fue seleccionada en Registrar escuela
+    Sup->>Pant: abrirRegistroPoblacion()
+    Pant->>Ctrl: obtenerNivelesEducativos()
+    Ctrl->>Nivel: static obtenerTodos()
+    Nivel-->>Ctrl: lista de niveles
+    Ctrl-->>Pant: lista de niveles
+    Pant-->>Sup: mostrarNiveles(nombres)
+    loop por cada nivel educativo a registrar
+        Sup->>Pant: seleccionarNivel(codigoNivel) e ingresarCantidad(cantidad)
+        Sup->>Pant: agregar()
+        Pant->>Ctrl: agregarPoblacion(codigoEscuela, codigoNivel, cantidad)
+        Ctrl->>Ctrl: validarCantidad(cantidad)
+        alt cantidad invalida (menor o igual a 0)
+            Ctrl-->>Pant: mensaje de cantidad invalida
+            Pant-->>Sup: mostrarMensaje("La cantidad debe ser mayor que 0")
+        else cantidad valida
+            Ctrl->>Escuela: static buscarPorCodigo(codigoEscuela)
+            Escuela-->>Ctrl: escuela
+            Ctrl->>Nivel: static buscarPorCodigo(codigoNivel)
+            Nivel-->>Ctrl: nivel
+            Ctrl->>Escuela: existePoblacion(nivel)
+            Escuela-->>Ctrl: boolean
+            alt nivel ya registrado en la escuela
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Sup: mostrarMensaje("El nivel ya tiene poblacion registrada")
+            else nivel nuevo para la escuela
+                Ctrl->>Poblacion: new Poblacion(cantidad, escuela, nivel)
+                Ctrl->>Escuela: agregarPoblacion(poblacion)
+                Ctrl->>Poblacion: guardar()
+                alt error al guardar
+                    Poblacion-->>Ctrl: excepcion
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Sup: mostrarMensaje("No se pudo guardar la poblacion")
+                else guardado correcto
+                    Poblacion-->>Ctrl: confirmacion
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Sup: mostrarPoblacion(nivel, cantidad)
+                end
+            end
+        end
+    end
+    Sup->>Pant: finalizar()
+    Pant-->>Sup: mostrarMensaje("Poblaciones registradas correctamente")
