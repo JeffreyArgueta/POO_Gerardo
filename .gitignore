@@ -1,0 +1,19 @@
+# Java
+*.class
+*.log
+
+# Maven / Gradle
+target/
+build/
+.gradle/
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
