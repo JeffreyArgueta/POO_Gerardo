@@ -1,0 +1,66 @@
+sequenceDiagram
+    autonumber
+    actor Rec as Recepcionista
+    participant Pant as FrmRegistrarOrden
+    participant Ctrl as ControladorOrden
+    participant Usuario as Usuario
+    participant Vehiculo as Vehiculo
+    participant Orden as OrdenServicio
+    participant Repuesto as Repuesto
+    participant Detalle as DetalleOrden
+
+    Rec->>Pant: digitarPlaca(placa)
+    Pant->>Ctrl: buscarVehiculo(placa)
+    Ctrl->>Vehiculo: static buscarPorPlaca(placa)
+    Vehiculo-->>Ctrl: vehiculo (o null)
+    alt placa no valida o vehiculo no encontrado
+        Ctrl-->>Pant: null
+        Pant-->>Rec: mostrarMensaje("Vehiculo no encontrado")
+    else vehiculo encontrado
+        Ctrl->>Usuario: getEmpleado()
+        Usuario-->>Ctrl: empleado
+        Ctrl->>Orden: new OrdenServicio(vehiculo, empleado)
+        Ctrl-->>Pant: vehiculo
+        Pant-->>Rec: mostrarDatosVehiculo(marca, modelo, propietario)
+        loop por cada repuesto a agregar
+            opt consultar repuestos (extend)
+                Rec->>Pant: consultarRepuestos(criterio)
+                Pant->>Ctrl: buscarRepuestos(criterio)
+                Ctrl->>Repuesto: static buscarPorNombre(criterio)
+                Repuesto-->>Ctrl: lista de repuestos
+                Ctrl-->>Pant: lista de repuestos
+            end
+            Rec->>Pant: seleccionarRepuesto(codigo) e indicarCantidad(cantidad)
+            Pant->>Ctrl: agregarRepuesto(codigo, cantidad)
+            Ctrl->>Repuesto: static buscarPorCodigo(codigo)
+            Repuesto-->>Ctrl: repuesto
+            Ctrl->>Repuesto: tieneExistencia(cantidad)
+            Repuesto-->>Ctrl: boolean
+            alt existencia insuficiente
+                Ctrl-->>Pant: false
+                Pant-->>Rec: mostrarMensaje("Existencia insuficiente")
+            else existencia suficiente
+                Ctrl->>Orden: agregarDetalle(repuesto, cantidad)
+                Orden->>Detalle: new DetalleOrden(repuesto, cantidad)
+                Detalle->>Detalle: calcularSubtotal() precio por cantidad
+                Orden->>Orden: agregar detalle a la lista
+                Ctrl->>Repuesto: descontarExistencia(cantidad)
+                Ctrl-->>Pant: detalle agregado
+                Pant-->>Rec: mostrarDetalle(repuesto, cantidad, subtotal)
+            end
+        end
+        Rec->>Pant: registrarOrden()
+        Pant->>Ctrl: registrarOrden()
+        Ctrl->>Orden: calcularTotal() suma de subtotales
+        Orden-->>Ctrl: total
+        Ctrl->>Orden: guardar()
+        alt error al guardar
+            Orden-->>Ctrl: excepcion
+            Ctrl-->>Pant: mensaje de error
+            Pant-->>Rec: mostrarMensaje("No se pudo registrar la orden")
+        else guardado correcto
+            Orden-->>Ctrl: numero de orden
+            Ctrl-->>Pant: confirmacion
+            Pant-->>Rec: mostrarMensaje("Orden registrada, total = total")
+        end
+    end
