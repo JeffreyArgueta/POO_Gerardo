@@ -1,0 +1,51 @@
+sequenceDiagram
+    autonumber
+    actor Insp as Inspector Calidad
+    participant Pant as FrmRegistrarInspeccion
+    participant Ctrl as ControladorInspeccion
+    participant Lote as LoteProduccion
+    participant Inspeccion as InspeccionCalidad
+    participant Prueba as PruebaResistencia
+
+    Insp->>Pant: ingresarCodigoLote(codigoLote)
+    Pant->>Ctrl: buscarLote(codigoLote)
+    Ctrl->>Ctrl: validarCodigo(codigoLote)
+    alt codigo invalido
+        Ctrl-->>Pant: mensaje de codigo invalido
+        Pant-->>Insp: mostrarMensaje("Codigo invalido")
+    else codigo valido
+        Ctrl->>Lote: static buscarPorCodigo(codigoLote)
+        Lote-->>Ctrl: lote (o null)
+        alt lote no registrado
+            Ctrl-->>Pant: null
+            Pant-->>Insp: mostrarMensaje("No se encontro informacion")
+        else lote encontrado
+            Ctrl-->>Pant: lote
+            Pant-->>Insp: mostrarDatosLote(modeloEscoba, cantidadUnidades, fechaFabricacion, tipoMaterial)
+            Insp->>Pant: seleccionarTipoInspeccion(rutina o revision por defectos)
+            Insp->>Pant: ingresarDatosInspeccion(motivo, fallasDetectadas, causaRaiz, accionCorrectiva, observaciones)
+            opt tipo = revision por defectos (extend: Registrar Prueba de Resistencia)
+                Insp->>Pant: ingresarDatosPrueba(defectosDetectados, observacionesGenerales)
+            end
+            Insp->>Pant: guardar()
+            Pant->>Ctrl: guardarInspeccion(idLote, tipoInspeccion, motivo, fallas, causaRaiz, accionCorrectiva, observaciones)
+            Ctrl->>Lote: static buscarPorCodigo(codigoLote)
+            Lote-->>Ctrl: lote
+            Ctrl->>Inspeccion: new InspeccionCalidad(lote, tipoInspeccion, motivo, fallas, causaRaiz, accionCorrectiva, observaciones)
+            opt tipo = revision por defectos
+                Pant->>Ctrl: agregarPruebaResistencia(defectosDetectados, observacionesGenerales)
+                Ctrl->>Prueba: new PruebaResistencia(inspeccion, defectosDetectados, observacionesGenerales)
+                Ctrl->>Inspeccion: setPrueba(prueba)
+            end
+            Ctrl->>Inspeccion: guardar()
+            alt error al guardar
+                Inspeccion-->>Ctrl: excepcion
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Insp: mostrarMensaje("No se pudo guardar la inspeccion")
+            else guardado correcto
+                Inspeccion-->>Ctrl: idInspeccion
+                Ctrl-->>Pant: confirmacion
+                Pant-->>Insp: mostrarMensaje("Inspeccion registrada correctamente")
+            end
+        end
+    end
