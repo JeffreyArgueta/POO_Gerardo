@@ -1,0 +1,76 @@
+sequenceDiagram
+    autonumber
+    actor Rec as Recepcionista
+    participant Pant as FrmRegistrarReserva
+    participant Ctrl as ControladorReserva
+    participant Usuario as Usuario
+    participant Cliente as Cliente
+    participant Reserva as Reserva
+    participant Cancha as Cancha
+    participant Detalle as DetalleReserva
+
+    Rec->>Pant: digitarDui(dui)
+    Pant->>Ctrl: buscarCliente(dui)
+    Ctrl->>Ctrl: validarDui(dui)
+    alt DUI invalido
+        Ctrl-->>Pant: mensaje de DUI invalido
+        Pant-->>Rec: mostrarMensaje("DUI invalido")
+    else DUI valido
+        Ctrl->>Cliente: static buscarPorDui(dui)
+        Cliente-->>Ctrl: cliente (o null)
+        alt cliente no encontrado
+            Ctrl-->>Pant: null
+            Pant-->>Rec: mostrarMensaje("Cliente no encontrado")
+        else cliente encontrado
+            Ctrl->>Usuario: getEmpleado()
+            Usuario-->>Ctrl: empleado
+            Ctrl->>Reserva: new Reserva(cliente, empleado)
+            Ctrl-->>Pant: cliente
+            Pant-->>Rec: mostrarDatosCliente(nombre, telefono)
+            loop por cada cancha a reservar
+                opt consultar canchas (extend)
+                    Rec->>Pant: consultarCanchas(criterio)
+                    Pant->>Ctrl: buscarCanchas(criterio)
+                    Ctrl->>Cancha: static buscarPorNombre(criterio)
+                    Cancha-->>Ctrl: lista de canchas
+                    Ctrl-->>Pant: lista de canchas
+                end
+                Rec->>Pant: seleccionarCancha(codigo), indicarFecha(fecha), horaInicio(hora) y horas(cantidad)
+                Pant->>Ctrl: agregarCancha(codigo, fecha, horaInicio, horas)
+                Ctrl->>Cancha: static buscarPorCodigo(codigo)
+                Cancha-->>Ctrl: cancha
+                Ctrl->>Cancha: estaDisponible(fecha, horaInicio, horas)
+                Cancha-->>Ctrl: boolean
+                alt cancha no disponible
+                    Ctrl-->>Pant: false
+                    Pant-->>Rec: mostrarMensaje("Cancha no disponible en ese horario")
+                else cancha disponible
+                    Ctrl->>Reserva: agregarDetalle(cancha, fecha, horaInicio, horas)
+                    Reserva->>Detalle: new DetalleReserva(cancha, fecha, horaInicio, horas)
+                    Detalle->>Detalle: calcularSubtotal() tarifa por hora por horas
+                    Reserva->>Reserva: agregar detalle a la lista
+                    Ctrl-->>Pant: detalle agregado
+                    Pant-->>Rec: mostrarDetalle(cancha, fecha, horas, subtotal)
+                end
+            end
+            Rec->>Pant: registrarReserva()
+            Pant->>Ctrl: registrarReserva()
+            alt reserva sin canchas
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Rec: mostrarMensaje("Debe agregar al menos una cancha")
+            else reserva con canchas
+                Ctrl->>Reserva: calcularTotal() suma de subtotales
+                Reserva-->>Ctrl: total
+                Ctrl->>Reserva: guardar()
+                alt error al guardar
+                    Reserva-->>Ctrl: excepcion
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Rec: mostrarMensaje("No se pudo registrar la reserva")
+                else guardado correcto
+                    Reserva-->>Ctrl: numero de reserva
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Rec: mostrarMensaje("Reserva registrada, total = total")
+                end
+            end
+        end
+    end

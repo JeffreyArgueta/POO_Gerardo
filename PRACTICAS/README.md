@@ -1,6 +1,6 @@
 # Ejercicios de práctica (estilo P3 y P4)
 
-Ejercicios nuevos, inventados a partir de la estructura de `POO_P3_*` y `POO_P4_*`. Cada carpeta tiene su `README.md` con el enunciado y **no incluye solución**: resuélvelos tú y, si quieres, pídeme que los revise o los resuelva con el mismo formato (`SOLUCION.md`) de las carpetas originales.
+Ejercicios nuevos, inventados a partir de la estructura de `POO_P3_*` y `POO_P4_*`. Cada carpeta tiene su `README.md` con el enunciado. En la rama `main` solo están los enunciados; en la rama `soluciones-practicas` cada carpeta incluye además `SOLUCION.md` (explicación paso a paso y comandos) y el proyecto Maven resuelto (o `diagrama_secuencia.mmd` en los de diseño). Resuélvelos tú primero y compara.
 
 ## Cómo saber qué tipo de ejercicio es
 

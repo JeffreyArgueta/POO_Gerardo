@@ -1,0 +1,91 @@
+sequenceDiagram
+    autonumber
+    actor Sec as Secretaria Academica
+    participant Pant as FrmRegistrarMatricula
+    participant Ctrl as ControladorMatricula
+    participant Usuario as Usuario
+    participant Estudiante as Estudiante
+    participant Matricula as Matricula
+    participant Grupo as Grupo
+    participant Inscripcion as Inscripcion
+    participant Beca as Beca
+
+    Sec->>Pant: digitarCarnet(carnet)
+    Pant->>Ctrl: buscarEstudiante(carnet)
+    Ctrl->>Ctrl: validarCarnet(carnet)
+    alt carnet invalido
+        Ctrl-->>Pant: mensaje de carnet invalido
+        Pant-->>Sec: mostrarMensaje("Carnet invalido")
+    else carnet valido
+        Ctrl->>Estudiante: static buscarPorCarnet(carnet)
+        Estudiante-->>Ctrl: estudiante (o null)
+        alt estudiante no registrado
+            Ctrl-->>Pant: null
+            Pant-->>Sec: mostrarMensaje("No se encontro informacion")
+        else estudiante encontrado
+            Ctrl->>Usuario: getEmpleado()
+            Usuario-->>Ctrl: empleado
+            Ctrl->>Matricula: new Matricula(estudiante, empleado)
+            Note right of Matricula: fecha = fecha actual
+            Ctrl-->>Pant: estudiante
+            Pant-->>Sec: mostrarDatosEstudiante(nombre, carrera)
+            loop por cada grupo a inscribir
+                Note over Sec,Grupo: Incluye el caso de uso Consultar grupos
+                Sec->>Pant: consultarGrupos(criterio)
+                Pant->>Ctrl: buscarGrupos(criterio)
+                Ctrl->>Grupo: static buscarPorMateria(criterio)
+                Grupo-->>Ctrl: lista de grupos
+                Ctrl-->>Pant: lista de grupos
+                Sec->>Pant: seleccionarGrupo(codigo)
+                Pant->>Ctrl: inscribirGrupo(codigo)
+                Ctrl->>Grupo: static buscarPorCodigo(codigo)
+                Grupo-->>Ctrl: grupo
+                Ctrl->>Grupo: tieneCupo()
+                Grupo-->>Ctrl: boolean
+                alt grupo sin cupo
+                    Ctrl-->>Pant: false
+                    Pant-->>Sec: mostrarMensaje("Grupo sin cupo disponible")
+                else grupo con cupo
+                    Ctrl->>Matricula: agregarInscripcion(grupo)
+                    Matricula->>Inscripcion: new Inscripcion(grupo)
+                    Matricula->>Matricula: agregar inscripcion a la lista
+                    Ctrl->>Grupo: disminuirCupo()
+                    Ctrl-->>Pant: inscripcion agregada
+                    Pant-->>Sec: mostrarInscripcion(materia, creditos)
+                end
+            end
+            opt aplicar beca (extend)
+                Sec->>Pant: aplicarBeca()
+                Pant->>Ctrl: aplicarBeca(carnet)
+                Ctrl->>Beca: static buscarVigentePorEstudiante(carnet)
+                Beca-->>Ctrl: beca (o null)
+                alt estudiante sin beca vigente
+                    Ctrl-->>Pant: null
+                    Pant-->>Sec: mostrarMensaje("El estudiante no tiene beca vigente")
+                else beca vigente
+                    Ctrl->>Matricula: setDescuento(porcentajeDescuento)
+                    Ctrl-->>Pant: descuento aplicado
+                    Pant-->>Sec: mostrarDescuento(porcentajeDescuento)
+                end
+            end
+            Sec->>Pant: guardar()
+            Pant->>Ctrl: guardarMatricula()
+            alt matricula sin inscripciones
+                Ctrl-->>Pant: mensaje de error
+                Pant-->>Sec: mostrarMensaje("Debe inscribir al menos un grupo")
+            else matricula con inscripciones
+                Ctrl->>Matricula: calcularTotal() creditos por costo del credito menos descuento
+                Matricula-->>Ctrl: total
+                Ctrl->>Matricula: guardar()
+                alt error al guardar
+                    Matricula-->>Ctrl: excepcion
+                    Ctrl-->>Pant: mensaje de error
+                    Pant-->>Sec: mostrarMensaje("No se pudo guardar la matricula")
+                else guardado correcto
+                    Matricula-->>Ctrl: numero de matricula
+                    Ctrl-->>Pant: confirmacion
+                    Pant-->>Sec: mostrarMensaje("Matricula registrada, total = total")
+                end
+            end
+        end
+    end
