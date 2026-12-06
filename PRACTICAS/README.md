@@ -31,6 +31,8 @@ El nombre de la carpeta empieza con el tipo (`P3_` o `P4_`) y el segundo bloque 
 | `P4_Implementacion_02_Gimnasio` | Abstracta + clase intermedia | Sesiones de rutinas (como Evaluaciones) |
 | `P4_Implementacion_03_Tienda` | Interfaz + contenedor | Carrito de compras (como Proyectos) |
 | `P4_Implementacion_04_Viajes` | Interfaz + contenedor | Itinerario de boletos (como Restaurante) |
+| `P4_Implementacion_05_Biblioteca` | Interfaz + contenedor | Materiales de un usuario (como Restaurante) |
+| `P4_Implementacion_06_Taller` | Abstracta + clase intermedia | Intervenciones de un vehículo (como Veterinaria) |
 
 ## PDF
 
