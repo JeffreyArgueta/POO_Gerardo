@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="500" prefWidth="520" spacing="12" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="poo.pe5.controller.RegistrarTareaController">
+    <padding><Insets bottom="22" left="26" right="26" top="22" /></padding>
+    <Label fx:id="lblTitulo" style="-fx-font-size: 21px; -fx-font-weight: bold;" text="Registrar tarea" />
+    <Label text="Nombre" />
+    <TextField fx:id="txtNombre" promptText="Nombre de la tarea" />
+    <Label text="Descripción" />
+    <TextArea fx:id="txtDescripcion" prefRowCount="5" promptText="Descripción de la tarea" wrapText="true" />
+    <Label text="Técnico asignado" />
+    <ComboBox fx:id="cbTecnico" maxWidth="Infinity" promptText="Seleccione un técnico" />
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Button cancelButton="true" onAction="#cancelar" text="Cancelar" />
+        <Button defaultButton="true" onAction="#guardar" text="Guardar" />
+    </HBox>
+</VBox>
