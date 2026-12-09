@@ -34,7 +34,18 @@ El nombre de la carpeta empieza con el tipo (`P3_` o `P4_`) y el segundo bloque 
 | `P4_Implementacion_05_Biblioteca` | Interfaz + contenedor | Materiales de un usuario (como Restaurante) |
 | `P4_Implementacion_06_Taller` | Abstracta + clase intermedia | Intervenciones de un vehículo (como Veterinaria) |
 
+### Tipo P5 (JavaFX + MongoDB)
+| Carpeta | Subtipo | Tema |
+|---|---|---|
+| `P5_Implementacion_01_Productos` | ComboBox de activos | Producto y categoría activa (como Animal), con precio + IVA |
+| `P5_Implementacion_02_Citas` | ComboBox de activos | Cita y médico disponible (como Tarea), con `DatePicker` |
+| `P5_Implementacion_03_AlquilerVehiculos` | Búsqueda por código | Cliente y vehículo (entidades distintas), disponibilidad y descuento |
+| `P5_Implementacion_04_TrasladoBodegas` | Búsqueda por código | Dos bodegas (como Transferencia), validación contra existencias |
+
+Se resuelven sobre el proyecto base `EJEMPLO_P5` (paquete `poo.pe5`). Cada README trae el diagrama, el FXML y el método `initializeCollections`.
+
 ## PDF
 
 - `PRACTICAS_P3.pdf`: los 4 ejercicios de tipo P3.
 - `PRACTICAS_P4.pdf`: los 4 ejercicios de tipo P4.
+- `PRACTICAS_P5.pdf`: los 4 ejercicios de tipo P5.
