@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="640" prefWidth="660" spacing="16" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="poo.pe5.controller.RegistrarTrasladoController">
+    <padding>
+        <Insets bottom="24" left="28" right="28" top="24" />
+    </padding>
+
+    <Label style="-fx-font-size: 22px; -fx-font-weight: bold;" text="Registrar traslado" />
+
+    <GridPane hgap="12" vgap="12">
+        <columnConstraints>
+            <ColumnConstraints minWidth="170" />
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+
+        <!-- ===== Bodega origen ===== -->
+        <Label text="Código bodega origen:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <TextField fx:id="txtCodigoOrigen" promptText="Código de la bodega de origen"
+                   GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Button onAction="#buscarBodegaOrigen" text="Buscar bodega" />
+            <Label fx:id="lblResultadoOrigen" style="-fx-text-fill: #b00020;" wrapText="true" />
+        </HBox>
+        <Label text="Nombre bodega origen:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <TextField fx:id="txtNombreOrigen" editable="false" promptText="Se completará al buscar la bodega"
+                   GridPane.columnIndex="1" GridPane.rowIndex="2" />
+        <Label text="Existencias origen:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+        <TextField fx:id="txtExistenciasOrigen" editable="false" promptText="Se completará al buscar la bodega"
+                   GridPane.columnIndex="1" GridPane.rowIndex="3" />
+        <!-- ===== Bodega destino ===== -->
+        <Label text="Código bodega destino:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+        <TextField fx:id="txtCodigoDestino" promptText="Código de la bodega de destino"
+                   GridPane.columnIndex="1" GridPane.rowIndex="4" />
+        <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="5">
+            <Button onAction="#buscarBodegaDestino" text="Buscar bodega" />
+            <Label fx:id="lblResultadoDestino" style="-fx-text-fill: #b00020;" wrapText="true" />
+        </HBox>
+        <Label text="Nombre bodega destino:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+        <TextField fx:id="txtNombreDestino" editable="false" promptText="Se completará al buscar la bodega"
+                   GridPane.columnIndex="1" GridPane.rowIndex="6" />
+        <!-- ===== Cantidad y flete ===== -->
+        <Label text="Cantidad:" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+        <TextField fx:id="txtCantidad" promptText="Unidades a trasladar"
+                   GridPane.columnIndex="1" GridPane.rowIndex="7" />
+        <Label text="Costo de flete:" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+        <Label fx:id="lblCostoFlete" style="-fx-font-size: 16px; -fx-font-weight: bold;"
+               GridPane.columnIndex="1" GridPane.rowIndex="8" />
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Button cancelButton="true" onAction="#cancelar" text="Cancelar" />
+        <Button defaultButton="true" onAction="#guardar" style="-fx-font-weight: bold;" text="Guardar" />
+    </HBox>
+</VBox>
